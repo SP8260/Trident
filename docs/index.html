@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trident Docs — Imperative FTC Framework</title>
+    <style>
+        :root[data-theme="dark"] {
+          --bg: #0b0f14;
+          --sidebar-bg: #11161d;
+          --surface: #161d26;
+          --surface-alt: #1c2530;
+          --border: #263140;
+          --text: #e6edf3;
+          --text-muted: #8b949e;
+          --accent: #98fb98;
+          --accent-contrast: #071907;
+          --accent-dim: rgba(152, 251, 152, 0.12);
+          --accent-border: rgba(152, 251, 152, 0.35);
+          --code-bg: #090d12;
+          --code-header: #131922;
+          --kw: #ff7b72;
+          --str: #98fb98;
+          --type: #79c0ff;
+          --fn: #d2a8ff;
+          --num: #ffa657;
+          --cmt: #6e7681;
+          --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        :root[data-theme="light"] {
+          --bg: #ffffff;
+          --sidebar-bg: #f6f8fa;
+          --surface: #ffffff;
+          --surface-alt: #f3f6f4;
+          --border: #d0d7de;
+          --text: #1f2328;
+          --text-muted: #57606a;
+          --accent: #1a7f37;
+          --accent-contrast: #ffffff;
+          --accent-dim: rgba(152, 251, 152, 0.32);
+          --accent-border: #2da44e;
+          --code-bg: #f6f8fa;
+          --code-header: #eaeef2;
+          --kw: #cf222e;
+          --str: #116329;
+          --type: #0550ae;
+          --fn: #8250df;
+          --num: #953800;
+          --cmt: #6e7781;
+          --shadow: 0 2px 12px rgba(31, 35, 40, 0.06);
+        }
+
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+
+        body {
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+          background-color: var(--bg);
+          color: var(--text);
+          line-height: 1.65;
+          display: flex;
+          min-height: 100vh;
+          transition: background-color 0.2s, color 0.2s;
+        }
+
+        /* Left Sidebar */
+        .sidebar {
+          width: 265px;
+          background-color: var(--sidebar-bg);
+          border-right: 1px solid var(--border);
+          padding: 20px 16px;
+          position: fixed;
+          top: 0;
+          left: 0;
+          height: 100vh;
+          overflow-y: auto;
+          display: flex;
+          flex-direction: column;
+          z-index: 20;
+        }
+
+        .brand-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 16px;
+          padding: 0 4px;
+        }
+
+        .brand {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          font-size: 1.3rem;
+          font-weight: 800;
+          color: var(--text);
+          text-decoration: none;
+        }
+
+        .brand-dot {
+          width: 12px;
+          height: 12px;
+          border-radius: 3px;
+          background: #98fb98;
+          box-shadow: 0 0 10px rgba(152, 251, 152, 0.6);
+        }
+
+        .theme-btn {
+          background: var(--surface-alt);
+          border: 1px solid var(--border);
+          color: var(--text);
+          border-radius: 8px;
+          padding: 6px 10px;
+          font-size: 0.82rem;
+          font-weight: 600;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          transition: all 0.15s;
+        }
+
+        .theme-btn:hover {
+          border-color: var(--accent-border);
+          background: var(--accent-dim);
+        }
+
+        .search-input {
+          width: 100%;
+          padding: 8px 12px;
+          border-radius: 8px;
+          border: 1px solid var(--border);
+          background: var(--bg);
+          color: var(--text);
+          font-size: 0.88rem;
+          margin-bottom: 18px;
+        }
+
+        .search-input:focus {
+          outline: none;
+          border-color: var(--accent-border);
+        }
+
+        .nav-group {
+          margin-bottom: 18px;
+        }
+
+        .nav-group-title {
+          font-size: 0.72rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          color: var(--text-muted);
+          padding: 0 8px 6px;
+        }
+
+        .nav-link {
+          display: block;
+          padding: 6px 10px;
+          border-radius: 6px;
+          color: var(--text-muted);
+          text-decoration: none;
+          font-size: 0.9rem;
+          font-weight: 500;
+          transition: all 0.15s;
+        }
+
+        .nav-link:hover, .nav-link.active {
+          background: var(--accent-dim);
+          color: var(--text);
+        }
+
+        .nav-link.active {
+          font-weight: 600;
+          border-left: 3px solid #98fb98;
+        }
+
+        /* Main Layout */
+        .layout-body {
+          margin-left: 265px;
+          flex: 1;
+          display: flex;
+          justify-content: center;
+        }
+
+        .content {
+          max-width: 820px;
+          width: 100%;
+          padding: 44px 48px 96px;
+        }
+
+        .toc {
+          width: 210px;
+          padding: 44px 20px 0 0;
+          position: sticky;
+          top: 0;
+          height: 100vh;
+          overflow-y: auto;
+        }
+
+        .toc-title {
+          font-size: 0.75rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          color: var(--text-muted);
+          margin-bottom: 10px;
+        }
+
+        .toc a {
+          display: block;
+          font-size: 0.83rem;
+          color: var(--text-muted);
+          text-decoration: none;
+          padding: 4px 0;
+        }
+
+        .toc a:hover {
+          color: var(--text);
+        }
+
+        /* Typography & Hero */
+        .hero {
+          border-bottom: 1px solid var(--border);
+          padding-bottom: 28px;
+          margin-bottom: 40px;
+        }
+
+        .pill-row {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          margin-bottom: 14px;
+        }
+
+        .pill {
+          background: var(--accent-dim);
+          border: 1px solid var(--accent-border);
+          color: var(--text);
+          font-size: 0.76rem;
+          font-weight: 700;
+          padding: 3px 10px;
+          border-radius: 999px;
+        }
+
+        h1 {
+          font-size: 2.35rem;
+          font-weight: 800;
+          letter-spacing: -0.025em;
+          margin-bottom: 10px;
+        }
+
+        .lead {
+          font-size: 1.08rem;
+          color: var(--text-muted);
+        }
+
+        section.guide-section {
+          margin-bottom: 56px;
+          scroll-margin-top: 28px;
+          border-bottom: 1px solid var(--border);
+          padding-bottom: 44px;
+        }
+
+        section.guide-section:last-child {
+          border-bottom: none;
+        }
+
+        h2 {
+          font-size: 1.75rem;
+          font-weight: 750;
+          letter-spacing: -0.02em;
+          margin-bottom: 6px;
+        }
+
+        .pkg-path {
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+          font-size: 0.84rem;
+          color: var(--text-muted);
+          margin-bottom: 18px;
+        }
+
+        h3 {
+          font-size: 1.18rem;
+          font-weight: 700;
+          margin: 26px 0 10px;
+        }
+
+        p {
+          margin-bottom: 14px;
+        }
+
+        ul {
+          margin: 0 0 16px 20px;
+        }
+
+        li {
+          margin-bottom: 6px;
+        }
+
+        code {
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+          background: var(--surface-alt);
+          border: 1px solid var(--border);
+          padding: 1px 6px;
+          border-radius: 5px;
+          font-size: 0.87em;
+        }
+
+        /* Callouts */
+        .callout {
+          background: var(--accent-dim);
+          border-left: 4px solid #98fb98;
+          border-radius: 0 8px 8px 0;
+          padding: 14px 18px;
+          margin: 20px 0;
+          font-size: 0.94rem;
+        }
+
+        .callout-title {
+          font-weight: 700;
+          margin-bottom: 4px;
+          display: block;
+        }
+
+        /* Code Blocks & Tabs */
+        .code-block {
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          overflow: hidden;
+          margin: 16px 0 22px;
+          background: var(--code-bg);
+          box-shadow: var(--shadow);
+        }
+
+        .code-header {
+          background: var(--code-header);
+          border-bottom: 1px solid var(--border);
+          padding: 8px 14px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .code-tabs {
+          display: flex;
+          gap: 6px;
+        }
+
+        .code-tab {
+          background: transparent;
+          border: 1px solid transparent;
+          color: var(--text-muted);
+          font-size: 0.8rem;
+          font-weight: 600;
+          padding: 4px 10px;
+          border-radius: 6px;
+          cursor: pointer;
+        }
+
+        .code-tab.active {
+          background: var(--accent-dim);
+          border-color: var(--accent-border);
+          color: var(--text);
+        }
+
+        .copy-btn {
+          background: var(--surface);
+          border: 1px solid var(--border);
+          color: var(--text-muted);
+          font-size: 0.78rem;
+          font-weight: 600;
+          padding: 4px 10px;
+          border-radius: 6px;
+          cursor: pointer;
+        }
+
+        .copy-btn:hover {
+          color: var(--text);
+          border-color: var(--accent-border);
+        }
+
+        .code-pane {
+          display: none;
+        }
+
+        .code-pane.active {
+          display: block;
+        }
+
+        pre {
+          padding: 16px 18px;
+          overflow-x: auto;
+          margin: 0;
+        }
+
+        pre code {
+          background: none;
+          border: none;
+          padding: 0;
+          font-size: 0.88rem;
+          line-height: 1.55;
+          color: var(--text);
+        }
+
+        /* Syntax Highlighting Spans */
+        .kw { color: var(--kw); font-weight: 600; }
+        .str { color: var(--str); }
+        .tp { color: var(--type); }
+        .fn { color: var(--fn); }
+        .num { color: var(--num); }
+        .cmt { color: var(--cmt); font-style: italic; }
+
+        /* Compact Reference Toggle */
+        details.api-details {
+          background: var(--surface);
+          border: 1px solid var(--border);
+          border-radius: 8px;
+          margin-top: 16px;
+          overflow: hidden;
+        }
+
+        details.api-details summary {
+          padding: 10px 16px;
+          font-weight: 600;
+          font-size: 0.9rem;
+          cursor: pointer;
+          background: var(--surface-alt);
+          user-select: none;
+        }
+
+        details.api-details summary:hover {
+          background: var(--accent-dim);
+        }
+
+        .api-table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 0.88rem;
+        }
+
+        .api-table th, .api-table td {
+          padding: 10px 16px;
+          text-align: left;
+          border-top: 1px solid var(--border);
+        }
+
+        .api-table th {
+          color: var(--text-muted);
+          font-weight: 600;
+          font-size: 0.8rem;
+          text-transform: uppercase;
+        }
+
+        @media (max-width: 1120px) {
+          .toc { display: none; }
+        }
+
+        @media (max-width: 820px) {
+          body { flex-direction: column; }
+          .sidebar { position: static; width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+          .layout-body { margin-left: 0; }
+          .content { padding: 28px 20px 64px; }
+        }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="brand-row">
+        <a href="#intro" class="brand">
+            <span class="brand-dot"></span>
+            <span>Trident</span>
+        </a>
+        <button class="theme-btn" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle color theme">
+            <span id="themeIcon">&#9728;</span>
+            <span id="themeLabel">Light</span>
+        </button>
+    </div>
+
+    <input type="text" id="searchInput" class="search-input" placeholder="Filter guides &amp; snippets..." onkeyup="filterGuides()">
+
+    <div class="nav-group">
+        <div class="nav-group-title">Getting Started</div>
+        <a href="#intro" class="nav-link active">Introduction</a>
+        <a href="#opmode" class="nav-link">OpMode Lifecycle</a>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">Driver Controls</div>
+        <a href="#controller" class="nav-link">Controller &amp; Buttons</a>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">Hardware</div>
+        <a href="#servo" class="nav-link">Servos &amp; Presets</a>
+        <a href="#crservo" class="nav-link">Continuous Servos</a>
+        <a href="#motor" class="nav-link">Motors</a>
+        <a href="#sensors" class="nav-link">Gyro &amp; Odometry Encoders</a>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">Drivetrain</div>
+        <a href="#drivetrain" class="nav-link">Mecanum Drivetrain</a>
+        <a href="#complete-teleop" class="nav-link">Complete TeleOp</a>
+    </div>
+</aside>
+
+<div class="layout-body">
+    <main class="content">
+        <div class="hero" id="intro">
+            <div class="pill-row">
+                <span class="pill">Imperative FTC Library</span>
+                <span class="pill">Java + Kotlin Interop</span>
+                <span class="pill">Zero Boilerplate</span>
+            </div>
+            <h1>Trident Documentation</h1>
+            <p class="lead">Trident is a clean, imperative robotics library for FIRST Tech Challenge. Instead of writing repetitive <code>LinearOpMode</code> loops, manual button flags, and raw servo numbers, you control your robot with direct, readable code.</p>
+        </div>
+
+        <!-- OPMODE LIFECYCLE -->
+        <section id="opmode" class="guide-section">
+            <h2>OpMode Lifecycle</h2>
+            <div class="pkg-path">com.example.trident.opmode.TridentOpMode</div>
+            <p>Every TeleOp or Autonomous program starts by extending <code>TridentOpMode</code> instead of <code>LinearOpMode</code>. Trident handles <code>waitForStart()</code>, REV Hub bulk-read caching, controller updates, and <code>telemetry.update()</code> behind the scenes.</p>
+
+            <h3>Basic Structure</h3>
+            <p>Only <code>onInit()</code> is required. Override <code>onInitLoop()</code>, <code>onStart()</code>, <code>onLoop()</code>, or <code>onStop()</code> whenever your OpMode needs them.</p>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <div class="code-tabs">
+                        <button class="code-tab active" onclick="selectLang(this, 'kt')">Kotlin</button>
+                        <button class="code-tab" onclick="selectLang(this, 'java')">Java</button>
+                    </div>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                </div>
+                <div class="code-pane active" data-lang="kt">
+<pre><code><span class="kw">@TeleOp</span>(name = <span class="str">"Basic TeleOp"</span>)
+<span class="kw">class</span> <span class="tp">BasicTeleOp</span> : <span class="tp">TridentOpMode</span>() {
+
+    <span class="kw">override fun</span> <span class="fn">onInit</span>() {
+        <span class="cmt">// Runs once when INIT is pressed</span>
+    }
+
+    <span class="kw">override fun</span> <span class="fn">onStart</span>() {
+        <span class="cmt">// Runs once the exact instant PLAY is pressed</span>
+    }
+
+    <span class="kw">override fun</span> <span class="fn">onLoop</span>() {
+        <span class="cmt">// Loops automatically while active; gp1, gp2 &amp; telemetry auto-update</span>
+    }
+
+    <span class="kw">override fun</span> <span class="fn">onStop</span>() {
+        <span class="cmt">// Guaranteed cleanup when STOP is pressed</span>
+    }
+}</code></pre>
+                </div>
+                <div class="code-pane" data-lang="java">
+<pre><code><span class="kw">@TeleOp</span>(name = <span class="str">"Basic TeleOp"</span>)
+<span class="kw">public class</span> <span class="tp">BasicTeleOp</span> <span class="kw">extends</span> <span class="tp">TridentOpMode</span> {
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">onInit</span>() {
+        <span class="cmt">// Runs once when INIT is pressed</span>
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">onStart</span>() {
+        <span class="cmt">// Runs once the exact instant PLAY is pressed</span>
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">onLoop</span>() {
+        <span class="cmt">// Loops automatically while active; gp1, gp2 &amp; telemetry auto-update</span>
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">onStop</span>() {
+        <span class="cmt">// Guaranteed cleanup when STOP is pressed</span>
+    }
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="callout">
+                <span class="callout-title">Automatic REV Hub Bulk Caching</span>
+                <code>TridentOpMode</code> configures all <code>LynxModule</code> hubs to <code>BulkCachingMode.MANUAL</code> and clears caches once per loop cycle, reading all encoders and digital sensors in a single packet without manual boilerplate.
+            </div>
+        </section>
+
+        <!-- CONTROLLER & BUTTONS -->
+        <section id="controller" class="guide-section">
+            <h2>Controller &amp; Buttons</h2>
+            <div class="pkg-path">com.example.trident.gamepad.Controller &bull; ButtonDetect</div>
+            <p><code>TridentOpMode</code> automatically provides <code>gp1</code> and <code>gp2</code> as pre-configured <code>Controller</code> objects and refreshes them every loop before <code>onLoop()</code> runs.</p>
+
+            <h3>Reading Single-Press Events vs. Held Buttons</h3>
+            <p>Every button on <code>gp1</code> and <code>gp2</code> is a <code>ButtonDetect</code> object supporting edge detection so you never have to write <code>boolean lastA</code> tracking variables again.</p>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <div class="code-tabs">
+                        <button class="code-tab active" onclick="selectLang(this, 'kt')">Kotlin</button>
+                        <button class="code-tab" onclick="selectLang(this, 'java')">Java</button>
+                    </div>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                </div>
+                <div class="code-pane active" data-lang="kt">
+<pre><code><span class="kw">override fun</span> <span class="fn">onInit</span>() {
+    gp1.<span class="fn">deadzone</span>(<span class="num">0.08</span>) <span class="cmt">// Default deadzone is 0.05</span>
+}
+
+<span class="kw">override fun</span> <span class="fn">onLoop</span>() {
+    <span class="cmt">// Fires ONCE when pressed down</span>
+    <span class="kw">if</span> (gp1.a.<span class="fn">pressed</span>()) {
+        claw.<span class="fn">goTo</span>(<span class="str">"OPEN"</span>)
+    }
+
+    <span class="cmt">// Fires ONCE when released</span>
+    <span class="kw">if</span> (gp1.b.<span class="fn">released</span>()) {
+        claw.<span class="fn">goTo</span>(<span class="str">"CLOSED"</span>)
+    }
+
+    <span class="cmt">// True continuously while held down</span>
+    <span class="kw">if</span> (gp1.bumper_r.isHeld) {
+        intake.<span class="fn">power</span>(<span class="num">1.0</span>)
+    }
+
+    <span class="cmt">// Deadzone-filtered joystick values</span>
+    <span class="kw">val</span> forward = gp1.leftY
+    <span class="kw">val</span> strafe = gp1.leftX
+    <span class="kw">val</span> turn = gp1.rightX
+}</code></pre>
+                </div>
+                <div class="code-pane" data-lang="java">
+<pre><code><span class="kw">@Override</span>
+<span class="kw">public void</span> <span class="fn">onInit</span>() {
+    gp1.<span class="fn">deadzone</span>(<span class="num">0.08</span>); <span class="cmt">// Default deadzone is 0.05</span>
+}
+
+<span class="kw">@Override</span>
+<span class="kw">public void</span> <span class="fn">onLoop</span>() {
+    <span class="cmt">// Fires ONCE when pressed down</span>
+    <span class="kw">if</span> (gp1.a.<span class="fn">pressed</span>()) {
+        claw.<span class="fn">goTo</span>(<span class="str">"OPEN"</span>);
+    }
+
+    <span class="cmt">// Fires ONCE when released</span>
+    <span class="kw">if</span> (gp1.b.<span class="fn">released</span>()) {
+        claw.<span class="fn">goTo</span>(<span class="str">"CLOSED"</span>);
+    }
+
+    <span class="cmt">// True continuously while held down</span>
+    <span class="kw">if</span> (gp1.bumper_r.<span class="fn">isHeld</span>()) {
+        intake.<span class="fn">power</span>(<span class="num">1.0</span>);
+    }
+
+    <span class="cmt">// Deadzone-filtered joystick values</span>
+    <span class="kw">double</span> forward = gp1.<span class="fn">getLeftY</span>();
+    <span class="kw">double</span> strafe = gp1.<span class="fn">getLeftX</span>();
+    <span class="kw">double</span> turn = gp1.<span class="fn">getRightX</span>();
+}</code></pre>
+                </div>
+            </div>
+
+            <details class="api-details">
+                <summary>Available Button Fields &amp; Controller Methods</summary>
+                <table class="api-table">
+                    <thead>
+                    <tr><th>Member</th><th>Description</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr><td><code>a</code>, <code>b</code>, <code>x</code>, <code>y</code></td><td>Face buttons (<code>ButtonDetect</code>)</td></tr>
+                    <tr><td><code>dpad_up</code>, <code>dpad_down</code>, <code>dpad_left</code>, <code>dpad_right</code></td><td>Directional pad buttons (<code>ButtonDetect</code>)</td></tr>
+                    <tr><td><code>bumper_l</code>, <code>bumper_r</code></td><td>Left and right shoulder bumpers (<code>ButtonDetect</code>)</td></tr>
+                    <tr><td><code>pressed()</code> / <code>released()</code> / <code>isHeld()</code> / <code>stateChange()</code></td><td>Edge-detection and state queries on any <code>ButtonDetect</code></td></tr>
+                    <tr><td><code>getLeftX()</code>, <code>getLeftY()</code>, <code>getRightX()</code>, <code>getRightY()</code></td><td>Stick axes with automatic deadzone filtering</td></tr>
+                    </tbody>
+                </table>
+            </details>
+        </section>
+
+        <!-- SERVOS & PRESETS -->
+        <section id="servo" class="guide-section">
+            <h2>Servos &amp; Presets</h2>
+            <div class="pkg-path">com.example.trident.hardware.Servo</div>
+            <p>Trident's <code>Servo</code> class eliminates magic numbers like <code>0.2</code> or <code>0.83</code> from your OpModes by letting you bind human-readable preset names during initialization.</p>
+
+            <h3>Configuring Ranges &amp; Named Presets</h3>
+            <p>Chain <code>.range(min, max)</code> and <code>.addPreset(name, pos)</code> in <code>onInit()</code>, then command movements with the overloaded <code>goTo(...)</code> method.</p>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <div class="code-tabs">
+                        <button class="code-tab active" onclick="selectLang(this, 'kt')">Kotlin</button>
+                        <button class="code-tab" onclick="selectLang(this, 'java')">Java</button>
+                    </div>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                </div>
+                <div class="code-pane active" data-lang="kt">
+<pre><code><span class="kw">private lateinit var</span> claw: <span class="tp">Servo</span>
+
+<span class="kw">override fun</span> <span class="fn">onInit</span>() {
+    claw = <span class="tp">Servo</span>(hardwareMap, <span class="str">"claw"</span>).<span class="fn">apply</span> {
+        <span class="fn">range</span>(<span class="num">0.1</span>, <span class="num">0.85</span>)
+        <span class="fn">addPreset</span>(<span class="str">"OPEN"</span>, <span class="num">0.2</span>)
+        <span class="fn">addPreset</span>(<span class="str">"CLOSED"</span>, <span class="num">0.8</span>)
+    }
+}
+
+<span class="kw">override fun</span> <span class="fn">onLoop</span>() {
+    claw.<span class="fn">goTo</span>(<span class="str">"OPEN"</span>)      <span class="cmt">// Move to saved preset (case-insensitive)</span>
+    claw.<span class="fn">goTo</span>(<span class="num">0.5</span>)         <span class="cmt">// Move to raw position (0.0 - 1.0)</span>
+    claw.<span class="fn">rotPos</span>(<span class="num">0.05</span>)      <span class="cmt">// Shift relative to current position</span>
+    claw.<span class="fn">goToAngle</span>(<span class="num">90.0</span>)   <span class="cmt">// Turn to absolute angle in degrees</span>
+    claw.<span class="fn">rotAngle</span>(<span class="num">15.0</span>)    <span class="cmt">// Rotate by relative degrees</span>
+
+    telemetry.<span class="fn">addData</span>(<span class="str">"Claw Pos"</span>, claw.pos)
+}</code></pre>
+                </div>
+                <div class="code-pane" data-lang="java">
+<pre><code><span class="kw">private</span> <span class="tp">Servo</span> claw;
+
+<span class="kw">@Override</span>
+<span class="kw">public void</span> <span class="fn">onInit</span>() {
+    claw = <span class="kw">new</span> <span class="tp">Servo</span>(hardwareMap, <span class="str">"claw"</span>)
+            .<span class="fn">range</span>(<span class="num">0.1</span>, <span class="num">0.85</span>)
+            .<span class="fn">addPreset</span>(<span class="str">"OPEN"</span>, <span class="num">0.2</span>)
+            .<span class="fn">addPreset</span>(<span class="str">"CLOSED"</span>, <span class="num">0.8</span>);
+}
+
+<span class="kw">@Override</span>
+<span class="kw">public void</span> <span class="fn">onLoop</span>() {
+    claw.<span class="fn">goTo</span>(<span class="str">"OPEN"</span>);      <span class="cmt">// Move to saved preset (case-insensitive)</span>
+    claw.<span class="fn">goTo</span>(<span class="num">0.5</span>);         <span class="cmt">// Move to raw position (0.0 - 1.0)</span>
+    claw.<span class="fn">rotPos</span>(<span class="num">0.05</span>);      <span class="cmt">// Shift relative to current position</span>
+    claw.<span class="fn">goToAngle</span>(<span class="num">90.0</span>);   <span class="cmt">// Turn to absolute angle in degrees</span>
+    claw.<span class="fn">rotAngle</span>(<span class="num">15.0</span>);    <span class="cmt">// Rotate by relative degrees</span>
+
+    telemetry.<span class="fn">addData</span>(<span class="str">"Claw Pos"</span>, claw.<span class="fn">getPos</span>());
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="callout">
+                <span class="callout-title">270-Degree Servos</span>
+                By default, <code>Servo(hardwareMap, id)</code> maps angles across <code>0</code>–<code>180</code> degrees. For 270-degree servos, use the overloaded constructor: <code>Servo(hardwareMap, "arm", 0.0, 270.0)</code>.
+            </div>
+        </section>
+
+        <!-- CONTINUOUS SERVOS -->
+        <section id="crservo" class="guide-section">
+            <h2>Continuous Servos</h2>
+            <div class="pkg-path">com.example.trident.hardware.CRServo</div>
+            <p>For continuous rotation servos (such as intake rollers or transfer wheels), <code>CRServo</code> exposes motor-style power control and fluent direction inversion.</p>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <div class="code-tabs">
+                        <button class="code-tab active" onclick="selectLang(this, 'kt')">Kotlin</button>
+                        <button class="code-tab" onclick="selectLang(this, 'java')">Java</button>
+                    </div>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                </div>
+                <div class="code-pane active" data-lang="kt">
+<pre><code><span class="kw">private lateinit var</span> intake: <span class="tp">CRServo</span>
+
+<span class="kw">override fun</span> <span class="fn">onInit</span>() {
+    intake = <span class="tp">CRServo</span>(hardwareMap, <span class="str">"intake"</span>).<span class="fn">invert</span>(<span class="kw">true</span>)
+}
+
+<span class="kw">override fun</span> <span class="fn">onLoop</span>() {
+    <span class="kw">if</span> (gp1.bumper_r.isHeld) {
+        intake.power = <span class="num">1.0</span>
+    } <span class="kw">else</span> {
+        intake.<span class="fn">stop</span>()
+    }
+}</code></pre>
+                </div>
+                <div class="code-pane" data-lang="java">
+<pre><code><span class="kw">private</span> <span class="tp">CRServo</span> intake;
+
+<span class="kw">@Override</span>
+<span class="kw">public void</span> <span class="fn">onInit</span>() {
+    intake = <span class="kw">new</span> <span class="tp">CRServo</span>(hardwareMap, <span class="str">"intake"</span>).<span class="fn">invert</span>(<span class="kw">true</span>);
+}
+
+<span class="kw">@Override</span>
+<span class="kw">public void</span> <span class="fn">onLoop</span>() {
+    <span class="kw">if</span> (gp1.bumper_r.<span class="fn">isHeld</span>()) {
+        intake.<span class="fn">power</span>(<span class="num">1.0</span>);
+    } <span class="kw">else</span> {
+        intake.<span class="fn">stop</span>();
+    }
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- MOTORS -->
+        <section id="motor" class="guide-section">
+            <h2>Motors</h2>
+            <div class="pkg-path">com.example.trident.hardware.Motor</div>
+            <p><code>Motor</code> provides unified power control, direction inversion, and encoder tick access for both drivetrain wheels and mechanism actuators.</p>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <div class="code-tabs">
+                        <button class="code-tab active" onclick="selectLang(this, 'kt')">Kotlin</button>
+                        <button class="code-tab" onclick="selectLang(this, 'java')">Java</button>
+                    </div>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                </div>
+                <div class="code-pane active" data-lang="kt">
+<pre><code><span class="kw">private lateinit var</span> liftMotor: <span class="tp">Motor</span>
+
+<span class="kw">override fun</span> <span class="fn">onInit</span>() {
+    liftMotor = <span class="tp">Motor</span>(hardwareMap, <span class="str">"lift"</span>)
+}
+
+<span class="kw">override fun</span> <span class="fn">onLoop</span>() {
+    liftMotor.<span class="fn">power</span>(gp2.leftY)
+    telemetry.<span class="fn">addData</span>(<span class="str">"Lift Ticks"</span>, liftMotor.ticks)
+}</code></pre>
+                </div>
+                <div class="code-pane" data-lang="java">
+<pre><code><span class="kw">private</span> <span class="tp">Motor</span> liftMotor;
+
+<span class="kw">@Override</span>
+<span class="kw">public void</span> <span class="fn">onInit</span>() {
+    liftMotor = <span class="kw">new</span> <span class="tp">Motor</span>(hardwareMap, <span class="str">"lift"</span>);
+}
+
+<span class="kw">@Override</span>
+<span class="kw">public void</span> <span class="fn">onLoop</span>() {
+    liftMotor.<span class="fn">power</span>(gp2.<span class="fn">getLeftY</span>());
+    telemetry.<span class="fn">addData</span>(<span class="str">"Lift Ticks"</span>, liftMotor.<span class="fn">getTicks</span>());
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- SENSORS: GYRO & ENCODERS -->
+        <section id="sensors" class="guide-section">
+            <h2>Gyro &amp; Odometry Encoders</h2>
+            <div class="pkg-path">com.example.trident.hardware.Gyro &bull; Encoder</div>
+            <p>Trident wraps the Control Hub's universal <code>IMU</code> via <code>Gyro</code> for field-centric driving, and wraps dead-wheel encoder ports via <code>Encoder</code> with non-blocking software resets.</p>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <div class="code-tabs">
+                        <button class="code-tab active" onclick="selectLang(this, 'kt')">Kotlin</button>
+                        <button class="code-tab" onclick="selectLang(this, 'java')">Java</button>
+                    </div>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                </div>
+                <div class="code-pane active" data-lang="kt">
+<pre><code><span class="kw">private lateinit var</span> imu: <span class="tp">Gyro</span>
+<span class="kw">private lateinit var</span> leftOdo: <span class="tp">Encoder</span>
+
+<span class="kw">override fun</span> <span class="fn">onInit</span>() {
+    imu = <span class="tp">Gyro</span>(hardwareMap, <span class="str">"imu"</span>)
+
+    leftOdo = <span class="tp">Encoder</span>(hardwareMap, <span class="str">"leftEncoder"</span>).<span class="fn">apply</span> {
+        <span class="fn">invert</span>(<span class="kw">true</span>)
+        <span class="fn">distancePerTick</span>(<span class="num">0.00296</span>) <span class="cmt">// Inches per tick</span>
+    }
+    leftOdo.<span class="fn">reset</span>() <span class="cmt">// Instant software offset zeroing</span>
+}
+
+<span class="kw">override fun</span> <span class="fn">onLoop</span>() {
+    telemetry.<span class="fn">addData</span>(<span class="str">"Heading (deg)"</span>, imu.<span class="fn">hdg</span>())
+    telemetry.<span class="fn">addData</span>(<span class="str">"Left Odo (in)"</span>, leftOdo.distance)
+}</code></pre>
+                </div>
+                <div class="code-pane" data-lang="java">
+<pre><code><span class="kw">private</span> <span class="tp">Gyro</span> imu;
+<span class="kw">private</span> <span class="tp">Encoder</span> leftOdo;
+
+<span class="kw">@Override</span>
+<span class="kw">public void</span> <span class="fn">onInit</span>() {
+    imu = <span class="kw">new</span> <span class="tp">Gyro</span>(hardwareMap, <span class="str">"imu"</span>);
+
+    leftOdo = <span class="kw">new</span> <span class="tp">Encoder</span>(hardwareMap, <span class="str">"leftEncoder"</span>)
+            .<span class="fn">inverted</span>(<span class="kw">true</span>)
+            .<span class="fn">distancePerTick</span>(<span class="num">0.00296</span>); <span class="cmt">// Inches per tick</span>
+    leftOdo.<span class="fn">reset</span>(); <span class="cmt">// Instant software offset zeroing</span>
+}
+
+<span class="kw">@Override</span>
+<span class="kw">public void</span> <span class="fn">onLoop</span>() {
+    telemetry.<span class="fn">addData</span>(<span class="str">"Heading (deg)"</span>, imu.<span class="fn">hdg</span>());
+    telemetry.<span class="fn">addData</span>(<span class="str">"Left Odo (in)"</span>, leftOdo.<span class="fn">getDistance</span>());
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- MECANUM DRIVETRAIN -->
+        <section id="drivetrain" class="guide-section">
+            <h2>Mecanum Drivetrain</h2>
+            <div class="pkg-path">com.example.trident.drivetrain.MecanumDT</div>
+            <p><code>MecanumDT</code> handles Mecanum wheel kinematics, automatic vector normalization (so diagonal + turning inputs never clip), speed scaling, and field-centric heading rotation.</p>
+
+            <h3>Robot-Centric vs. Field-Centric Setup</h3>
+            <p>Pass 4 <code>Motor</code> instances for robot-centric driving, or include a <code>Gyro</code> as the 5th argument to unlock <code>driveFieldCentric(...)</code> and <code>resetHdg()</code>.</p>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <div class="code-tabs">
+                        <button class="code-tab active" onclick="selectLang(this, 'kt')">Kotlin</button>
+                        <button class="code-tab" onclick="selectLang(this, 'java')">Java</button>
+                    </div>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                </div>
+                <div class="code-pane active" data-lang="kt">
+<pre><code><span class="cmt">// 1. Robot-Centric (4 motors)</span>
+<span class="kw">val</span> botDt = <span class="tp">MecanumDT</span>(fl, fr, bl, br)
+
+<span class="cmt">// 2. Field-Centric (4 motors + Gyro)</span>
+<span class="kw">val</span> fieldDt = <span class="tp">MecanumDT</span>(fl, fr, bl, br, imu)
+
+<span class="cmt">// Inside onLoop():</span>
+fieldDt.<span class="fn">speed</span>(<span class="kw">if</span> (gp1.bumper_l.isHeld) <span class="num">0.45</span> <span class="kw">else</span> <span class="num">1.0</span>)
+fieldDt.<span class="fn">driveFieldCentric</span>(gp1.leftY, gp1.leftX, gp1.rightX)
+
+<span class="kw">if</span> (gp1.y.<span class="fn">pressed</span>()) {
+    fieldDt.<span class="fn">resetHdg</span>() <span class="cmt">// Re-zero field-centric forward</span>
+}</code></pre>
+                </div>
+                <div class="code-pane" data-lang="java">
+<pre><code><span class="cmt">// 1. Robot-Centric (4 motors)</span>
+<span class="tp">MecanumDT</span> botDt = <span class="kw">new</span> <span class="tp">MecanumDT</span>(fl, fr, bl, br);
+
+<span class="cmt">// 2. Field-Centric (4 motors + Gyro)</span>
+<span class="tp">MecanumDT</span> fieldDt = <span class="kw">new</span> <span class="tp">MecanumDT</span>(fl, fr, bl, br, imu);
+
+<span class="cmt">// Inside onLoop():</span>
+fieldDt.<span class="fn">speed</span>(gp1.bumper_l.<span class="fn">isHeld</span>() ? <span class="num">0.45</span> : <span class="num">1.0</span>);
+fieldDt.<span class="fn">driveFieldCentric</span>(gp1.<span class="fn">getLeftY</span>(), gp1.<span class="fn">getLeftX</span>(), gp1.<span class="fn">getRightX</span>());
+
+<span class="kw">if</span> (gp1.y.<span class="fn">pressed</span>()) {
+    fieldDt.<span class="fn">resetHdg</span>(); <span class="cmt">// Re-zero field-centric forward</span>
+}</code></pre>
+                </div>
+            </div>
+
+            <details class="api-details">
+                <summary>MecanumDT Method Summary</summary>
+                <table class="api-table">
+                    <thead>
+                    <tr><th>Method</th><th>Description</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr><td><code>speed(double multiplier)</code></td><td>Fluent speed scaler (<code>0.0</code>–<code>1.0</code>). Returns <code>this</code>.</td></tr>
+                    <tr><td><code>driveBotCentric(forward, strafe, turn)</code></td><td>Drives relative to the robot's front with power normalization.</td></tr>
+                    <tr><td><code>driveFieldCentric(forward, strafe, turn)</code></td><td>Drives relative to the field using <code>imu.hdg()</code>.</td></tr>
+                    <tr><td><code>resetHdg()</code></td><td>Calls <code>imu.reset()</code> to re-zero field-centric orientation.</td></tr>
+                    <tr><td><code>stop()</code></td><td>Sets all four drive motors to <code>0.0</code> power.</td></tr>
+                    </tbody>
+                </table>
+            </details>
+        </section>
+
+        <!-- COMPLETE TELEOP -->
+        <section id="complete-teleop" class="guide-section">
+            <h2>Complete TeleOp Example</h2>
+            <p>Putting everything together—field-centric Mecanum driving, heading reset, and preset-based claw control in one clean OpMode:</p>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <div class="code-tabs">
+                        <button class="code-tab active" onclick="selectLang(this, 'kt')">Kotlin</button>
+                        <button class="code-tab" onclick="selectLang(this, 'java')">Java</button>
+                    </div>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                </div>
+                <div class="code-pane active" data-lang="kt">
+<pre><code><span class="kw">package</span> org.firstinspires.ftc.teamcode
+
+<span class="kw">import</span> com.example.trident.drivetrain.<span class="tp">MecanumDT</span>
+<span class="kw">import</span> com.example.trident.hardware.<span class="tp">Gyro</span>
+<span class="kw">import</span> com.example.trident.hardware.<span class="tp">Motor</span>
+<span class="kw">import</span> com.example.trident.hardware.<span class="tp">Servo</span>
+<span class="kw">import</span> com.example.trident.opmode.<span class="tp">TridentOpMode</span>
+<span class="kw">import</span> com.qualcomm.robotcore.eventloop.opmode.<span class="tp">TeleOp</span>
+
+<span class="kw">@TeleOp</span>(name = <span class="str">"Trident TeleOp"</span>)
+<span class="kw">class</span> <span class="tp">TridentTeleOp</span> : <span class="tp">TridentOpMode</span>() {
+
+    <span class="kw">private lateinit var</span> dt: <span class="tp">MecanumDT</span>
+    <span class="kw">private lateinit var</span> imu: <span class="tp">Gyro</span>
+    <span class="kw">private lateinit var</span> claw: <span class="tp">Servo</span>
+
+    <span class="kw">override fun</span> <span class="fn">onInit</span>() {
+        <span class="kw">val</span> frontLeft = <span class="tp">Motor</span>(hardwareMap, <span class="str">"frontLeft"</span>)
+        <span class="kw">val</span> frontRight = <span class="tp">Motor</span>(hardwareMap, <span class="str">"frontRight"</span>)
+        <span class="kw">val</span> backLeft = <span class="tp">Motor</span>(hardwareMap, <span class="str">"backLeft"</span>)
+        <span class="kw">val</span> backRight = <span class="tp">Motor</span>(hardwareMap, <span class="str">"backRight"</span>)
+
+        imu = <span class="tp">Gyro</span>(hardwareMap, <span class="str">"imu"</span>)
+        dt = <span class="tp">MecanumDT</span>(frontLeft, frontRight, backLeft, backRight, imu)
+
+        claw = <span class="tp">Servo</span>(hardwareMap, <span class="str">"claw"</span>).<span class="fn">apply</span> {
+            <span class="fn">range</span>(<span class="num">0.1</span>, <span class="num">0.85</span>)
+            <span class="fn">addPreset</span>(<span class="str">"OPEN"</span>, <span class="num">0.2</span>)
+            <span class="fn">addPreset</span>(<span class="str">"CLOSED"</span>, <span class="num">0.8</span>)
+        }
+    }
+
+    <span class="kw">override fun</span> <span class="fn">onLoop</span>() {
+        dt.<span class="fn">driveFieldCentric</span>(gp1.leftY, gp1.leftX, gp1.rightX)
+
+        <span class="kw">if</span> (gp1.y.<span class="fn">pressed</span>()) {
+            dt.<span class="fn">resetHdg</span>()
+        }
+
+        <span class="kw">if</span> (gp1.a.<span class="fn">pressed</span>()) {
+            claw.<span class="fn">goTo</span>(<span class="str">"OPEN"</span>)
+        } <span class="kw">else if</span> (gp1.b.<span class="fn">pressed</span>()) {
+            claw.<span class="fn">goTo</span>(<span class="str">"CLOSED"</span>)
+        }
+
+        telemetry.<span class="fn">addData</span>(<span class="str">"Claw Position"</span>, claw.pos)
+    }
+
+    <span class="kw">override fun</span> <span class="fn">onStop</span>() {
+        dt.<span class="fn">stop</span>()
+    }
+}</code></pre>
+                </div>
+                <div class="code-pane" data-lang="java">
+<pre><code><span class="kw">package</span> org.firstinspires.ftc.teamcode;
+
+<span class="kw">import</span> com.example.trident.drivetrain.<span class="tp">MecanumDT</span>;
+<span class="kw">import</span> com.example.trident.hardware.<span class="tp">Gyro</span>;
+<span class="kw">import</span> com.example.trident.hardware.<span class="tp">Motor</span>;
+<span class="kw">import</span> com.example.trident.hardware.<span class="tp">Servo</span>;
+<span class="kw">import</span> com.example.trident.opmode.<span class="tp">TridentOpMode</span>;
+<span class="kw">import</span> com.qualcomm.robotcore.eventloop.opmode.<span class="tp">TeleOp</span>;
+
+<span class="kw">@TeleOp</span>(name = <span class="str">"Trident TeleOp"</span>)
+<span class="kw">public class</span> <span class="tp">TridentTeleOp</span> <span class="kw">extends</span> <span class="tp">TridentOpMode</span> {
+
+    <span class="kw">private</span> <span class="tp">MecanumDT</span> dt;
+    <span class="kw">private</span> <span class="tp">Gyro</span> imu;
+    <span class="kw">private</span> <span class="tp">Servo</span> claw;
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">onInit</span>() {
+        <span class="tp">Motor</span> frontLeft = <span class="kw">new</span> <span class="tp">Motor</span>(hardwareMap, <span class="str">"frontLeft"</span>);
+        <span class="tp">Motor</span> frontRight = <span class="kw">new</span> <span class="tp">Motor</span>(hardwareMap, <span class="str">"frontRight"</span>);
+        <span class="tp">Motor</span> backLeft = <span class="kw">new</span> <span class="tp">Motor</span>(hardwareMap, <span class="str">"backLeft"</span>);
+        <span class="tp">Motor</span> backRight = <span class="kw">new</span> <span class="tp">Motor</span>(hardwareMap, <span class="str">"backRight"</span>);
+
+        imu = <span class="kw">new</span> <span class="tp">Gyro</span>(hardwareMap, <span class="str">"imu"</span>);
+        dt = <span class="kw">new</span> <span class="tp">MecanumDT</span>(frontLeft, frontRight, backLeft, backRight, imu);
+
+        claw = <span class="kw">new</span> <span class="tp">Servo</span>(hardwareMap, <span class="str">"claw"</span>)
+                .<span class="fn">range</span>(<span class="num">0.1</span>, <span class="num">0.85</span>)
+                .<span class="fn">addPreset</span>(<span class="str">"OPEN"</span>, <span class="num">0.2</span>)
+                .<span class="fn">addPreset</span>(<span class="str">"CLOSED"</span>, <span class="num">0.8</span>);
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">onLoop</span>() {
+        dt.<span class="fn">driveFieldCentric</span>(gp1.<span class="fn">getLeftY</span>(), gp1.<span class="fn">getLeftX</span>(), gp1.<span class="fn">getRightX</span>());
+
+        <span class="kw">if</span> (gp1.y.<span class="fn">pressed</span>()) {
+            dt.<span class="fn">resetHdg</span>();
+        }
+
+        <span class="kw">if</span> (gp1.a.<span class="fn">pressed</span>()) {
+            claw.<span class="fn">goTo</span>(<span class="str">"OPEN"</span>);
+        } <span class="kw">else if</span> (gp1.b.<span class="fn">pressed</span>()) {
+            claw.<span class="fn">goTo</span>(<span class="str">"CLOSED"</span>);
+        }
+
+        telemetry.<span class="fn">addData</span>(<span class="str">"Claw Position"</span>, claw.<span class="fn">getPos</span>());
+    }
+
+    <span class="kw">@Override</span>
+    <span class="kw">public void</span> <span class="fn">onStop</span>() {
+        dt.<span class="fn">stop</span>();
+    }
+}</code></pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <aside class="toc">
+        <div class="toc-title">On This Page</div>
+        <a href="#intro">Introduction</a>
+        <a href="#opmode">OpMode Lifecycle</a>
+        <a href="#controller">Controller &amp; Buttons</a>
+        <a href="#servo">Servos &amp; Presets</a>
+        <a href="#crservo">Continuous Servos</a>
+        <a href="#motor">Motors</a>
+        <a href="#sensors">Gyro &amp; Encoders</a>
+        <a href="#drivetrain">Mecanum Drivetrain</a>
+        <a href="#complete-teleop">Complete TeleOp</a>
+    </aside>
+</div>
+
+<script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      const next = isDark ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      document.getElementById('themeIcon').innerHTML = next === 'dark' ? '&#9728;' : '&#9790;';
+      document.getElementById('themeLabel').textContent = next === 'dark' ? 'Light' : 'Dark';
+    }
+
+    function selectLang(btn, lang) {
+      const block = btn.closest('.code-block');
+      block.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+      block.querySelectorAll('.code-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      block.querySelector('.code-pane[data-lang="' + lang + '"]').classList.add('active');
+    }
+
+    function copyCode(btn) {
+      const block = btn.closest('.code-block');
+      const activeCode = block.querySelector('.code-pane.active code').innerText;
+      navigator.clipboard.writeText(activeCode).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      });
+    }
+
+    function filterGuides() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      document.querySelectorAll('.guide-section').forEach(sec => {
+        sec.style.display = sec.innerText.toLowerCase().includes(q) ? 'block' : 'none';
+      });
+    }
+
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('.guide-section, .hero');
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 90) {
+          current = sec.getAttribute('id');
+        }
+      });
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+      });
+    });
+</script>
+
+</body>
+</html>
